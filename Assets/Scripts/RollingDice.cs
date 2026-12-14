@@ -23,6 +23,17 @@ public class RollingDice : MonoBehaviour
             Debug.LogError("RollingDice requires a PhotonView component.", this);
     }
 
+    private void Update()
+    {
+        // The legacy piece scripts set IsRollable when a turn completes.
+        // Re-enable this seat's dice only when it becomes that seat's turn.
+        if (canDiceRoll == false && GameManager.gm != null &&
+            GameManager.gm.IsRollable && GameManager.gm.turn == dice_id)
+        {
+            canDiceRoll = true;
+        }
+    }
+
     private void OnMouseDown()
     {
         if (PV == null || !PhotonNetwork.InRoom || GameManager.gm == null)
