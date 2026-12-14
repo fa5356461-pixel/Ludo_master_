@@ -69,7 +69,7 @@ public class LudoMatchState
 
         DiceValue = value;
         HasRolled = true;
-        return false;
+        return true;
     }
 
     /// <summary>
