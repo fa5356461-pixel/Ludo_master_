@@ -80,11 +80,6 @@ public class LudoMatchState
             return true;
         }
 
-        if (value != 6)
-            ConsecutiveSixes = 0;
-        else
-            ConsecutiveSixes++;
-
         DiceValue = value;
         HasRolled = true;
         return false;
