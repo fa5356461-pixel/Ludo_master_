@@ -100,7 +100,34 @@ public class PlayerPiece : MonoBehaviour
 
         numberOfStepsAlreadyMoved = targetIndex + 1;
         canMove = false;
+        CompleteNetworkTurn(steps);
         moveStepsCoroutine = null;
+    }
+
+    private void CompleteNetworkTurn(int diceValue)
+    {
+        if (GameManager.gm == null || PV == null || !PhotonNetwork.InRoom)
+            return;
+
+        int currentSeat = RoomController.player_id;
+        if (currentSeat < 1 || currentSeat > 4)
+            return;
+
+        int nextSeat = diceValue == 6 ? currentSeat : (currentSeat % 4) + 1;
+        PV.RPC("RPC_CompleteTurn", RpcTarget.All, nextSeat);
+    }
+
+    [PunRPC]
+    public void RPC_CompleteTurn(int nextSeat)
+    {
+        if (GameManager.gm == null || nextSeat < 1 || nextSeat > 4)
+            return;
+
+        GameManager.gm.turn = nextSeat;
+        GameManager.gm.numOfStepsToMove = 0;
+        GameManager.gm.rolledDice = null;
+        GameManager.gm.IsRollable = true;
+        GameManager.gm.RefreshTurnIndicators();
     }
 
     public void MoveStepMethod(PathPoint[] pathPointsToMoveOn)
