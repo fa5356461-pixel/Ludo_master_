@@ -113,30 +113,4 @@ public static class LudoRulesCore
 
         return (currentPlayer + 1) % PlayerCount;
     }
-
-    /// <summary>
-    /// Three consecutive sixes cancel the current roll and pass the turn.
-    /// Call once for each completed dice roll.
-    /// </summary>
-    public static bool ShouldSkipAfterThreeSixes(int dice, ref int consecutiveSixes)
-    {
-        if (!IsValidDice(dice))
-            return false;
-
-        if (dice == 6)
-        {
-            consecutiveSixes++;
-            if (consecutiveSixes >= 3)
-            {
-                consecutiveSixes = 0;
-                return true;
-            }
-        }
-        else
-        {
-            consecutiveSixes = 0;
-        }
-
-        return false;
-    }
 }
