@@ -109,7 +109,7 @@ public class PlayerPiece : MonoBehaviour
         if (GameManager.gm == null || PV == null || !PhotonNetwork.InRoom)
             return;
 
-        int currentSeat = RoomController.player_id;
+        int currentSeat = GameManager.gm.turn;
         if (currentSeat < 1 || currentSeat > 4)
             return;
 
