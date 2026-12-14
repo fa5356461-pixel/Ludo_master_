@@ -14,8 +14,6 @@ public class LudoMatchState
     public int DiceValue { get; private set; }
     public bool HasRolled { get; private set; }
     public bool IsFinished { get; private set; }
-    public bool LastRollSkipped { get; private set; }
-    public int ConsecutiveSixes { get; private set; }
     public int Winner { get; private set; }
 
     private readonly int[,] tokenProgress =
@@ -62,23 +60,12 @@ public class LudoMatchState
     /// <summary>
     /// Apply a dice value received from the match authority/network.
     /// This method does not generate random values itself.
-    /// Returns true if the roll was skipped due to three consecutive sixes.
+    /// Returns true when the dice value was accepted.
     /// </summary>
     public bool ApplyDiceRoll(int value)
     {
         if (IsFinished || HasRolled || !LudoRulesCore.IsValidDice(value))
             return false;
-
-        LastRollSkipped = false;
-
-        if (LudoRulesCore.ShouldSkipAfterThreeSixes(value, ref ConsecutiveSixes))
-        {
-            LastRollSkipped = true;
-            DiceValue = 0;
-            HasRolled = false;
-            AdvanceTurn();
-            return true;
-        }
 
         DiceValue = value;
         HasRolled = true;
@@ -109,13 +96,13 @@ public class LudoMatchState
             Winner = player;
         }
 
-        bool keepTurn = LudoRulesCore.ShouldKeepTurn(DiceValue, captured, reachedFinish);
+        // Match the Flutter LudoGame implementation: only a six grants an extra turn.
+        bool keepTurn = DiceValue == 6;
         DiceValue = 0;
         HasRolled = false;
 
         if (!IsFinished && !keepTurn)
         {
-            ConsecutiveSixes = 0;
             AdvanceTurn();
         }
 
@@ -129,7 +116,6 @@ public class LudoMatchState
 
         DiceValue = 0;
         HasRolled = false;
-        ConsecutiveSixes = 0;
         AdvanceTurn();
     }
 
@@ -186,8 +172,6 @@ public class LudoMatchState
         DiceValue = 0;
         HasRolled = false;
         IsFinished = false;
-        LastRollSkipped = false;
-        ConsecutiveSixes = 0;
         Winner = -1;
     }
 }
