@@ -10053,7 +10053,7 @@ PrefabInstance:
     - target: {fileID: 7751245510482704453, guid: 34a2aeb6232006a4c8232eb8b33603b5,
         type: 3}
       propertyPath: dice_id
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 34a2aeb6232006a4c8232eb8b33603b5, type: 3}
@@ -10152,7 +10152,7 @@ PrefabInstance:
     - target: {fileID: 6414007823036296380, guid: eff06a5fd6eba53459c2cd788faa0e32,
         type: 3}
       propertyPath: dice_id
-      value: 4
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: eff06a5fd6eba53459c2cd788faa0e32, type: 3}
@@ -10166,7 +10166,7 @@ PrefabInstance:
     - target: {fileID: 3923566267999539394, guid: 17d98bb474733d44ba13101505b14e82,
         type: 3}
       propertyPath: dice_id
-      value: 3
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 3923566268647839298, guid: 17d98bb474733d44ba13101505b14e82,
         type: 3}
@@ -10270,7 +10270,7 @@ PrefabInstance:
     - target: {fileID: 396612730775760789, guid: 5d695a58cca392b46aa951f20a51e5be,
         type: 3}
       propertyPath: dice_id
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 7294213927026870112, guid: 5d695a58cca392b46aa951f20a51e5be,
         type: 3}
