@@ -1,54 +1,97 @@
-﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Photon.Pun;
+using Photon.Realtime;
 using TMPro;
+
 public class GameManager : MonoBehaviour
 {
     public static GameManager gm;
-    public List<GameObject> turnIndicator=new List<GameObject>();
-    public List<GameObject> MyPlayerIndicator=new List<GameObject>();
-    public List<GameObject> names=new List<GameObject>();
+
+    public List<GameObject> turnIndicator = new List<GameObject>();
+    public List<GameObject> MyPlayerIndicator = new List<GameObject>();
+    public List<GameObject> names = new List<GameObject>();
+
     public int numOfStepsToMove;
     public RollingDice rolledDice;
-    public int MyPlayerNum=0;
+    public int MyPlayerNum;
+    public int turn = 1;
+    public bool IsRollable = true;
+
     private PhotonView PV;
-    // public int player_id;
-    public int turn=1;
-    public bool IsRollable=true;
-    List<PathPoint> playerOnPathPointsList=new List<PathPoint>();
-    public void Start(){
-        for(int i=0;i<4;i++){
-            GameManager.gm.turnIndicator[i].SetActive(i+1==turn);
-        }
-        for(int i=0;i<4;i++){
-            GameManager.gm.MyPlayerIndicator[i].SetActive(i+1==turn);
-        }
-        PV= GetComponent<PhotonView>();
-        PV.RPC("RPC_SetName",RpcTarget.AllBuffered,RoomController.player_id,RoomController.playername);
-    }
-    private void Awake(){
-        gm=this;
-        
-    }
-    
-    public void AddPathPoint(PathPoint pathPoint_){
-        playerOnPathPointsList.Add(pathPoint_);
+    private readonly List<PathPoint> playerOnPathPointsList = new List<PathPoint>();
+
+    private void Awake()
+    {
+        gm = this;
     }
 
-    public void RemovePathPoint(PathPoint pathPoint_){
-        
-        if(playerOnPathPointsList.Contains(pathPoint_))
-            playerOnPathPointsList.Remove(pathPoint_);
-        else{
-            Debug.Log("Path point not found to be removed");
+    private void Start()
+    {
+        PV = GetComponent<PhotonView>();
+        RefreshTurnIndicators();
+
+        if (PV == null)
+        {
+            Debug.LogError("GameManager requires a PhotonView component.");
+            return;
+        }
+
+        if (PhotonNetwork.InRoom && PhotonNetwork.LocalPlayer != null)
+        {
+            MyPlayerNum = RoomController.player_id;
+            PV.RPC("RPC_SetName", RpcTarget.AllBuffered,
+                RoomController.player_id, PhotonNetwork.NickName);
         }
     }
+
+    public void RefreshTurnIndicators()
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (i < turnIndicator.Count && turnIndicator[i] != null)
+                turnIndicator[i].SetActive(i + 1 == turn);
+
+            if (i < MyPlayerIndicator.Count && MyPlayerIndicator[i] != null)
+                MyPlayerIndicator[i].SetActive(i + 1 == RoomController.player_id);
+        }
+    }
+
+    public void AddPathPoint(PathPoint pathPoint)
+    {
+        if (pathPoint != null && !playerOnPathPointsList.Contains(pathPoint))
+            playerOnPathPointsList.Add(pathPoint);
+    }
+
+    public void RemovePathPoint(PathPoint pathPoint)
+    {
+        if (pathPoint != null)
+            playerOnPathPointsList.Remove(pathPoint);
+    }
+
     [PunRPC]
-    public void RPC_SetName(int player_id,string name){
-        // if(player_id)
-        TMP_Text a=names[player_id-1].GetComponent<TMP_Text>();
-        Debug.Log("\nBefor Changing value: (a.text)"+a.text+"\nRoomController.Playerid-1= "+(RoomController.player_id-1)+"\nName:"+name);
-        a.text=name;
+    public void RPC_SetName(int playerId, string playerName)
+    {
+        if (playerId < 1 || playerId > names.Count)
+        {
+            Debug.LogWarning("Ignored player name for invalid seat: " + playerId);
+            return;
+        }
+
+        GameObject nameObject = names[playerId - 1];
+        if (nameObject == null)
+        {
+            Debug.LogWarning("Name label is not assigned for seat " + playerId);
+            return;
+        }
+
+        TMP_Text label = nameObject.GetComponent<TMP_Text>();
+        if (label == null)
+        {
+            Debug.LogWarning("TMP_Text is missing for seat " + playerId);
+            return;
+        }
+
+        label.text = string.IsNullOrWhiteSpace(playerName) ? "Player " + playerId : playerName;
     }
 }
