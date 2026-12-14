@@ -83,18 +83,21 @@ public static class LudoRulesCore
     }
 
     public static bool CanCapture(int movingPlayer, int movingProgress,
-        int opponentProgress)
+        int opponentPlayer, int opponentProgress)
     {
-        if (!IsValidPlayer(movingPlayer) ||
+        if (!IsValidPlayer(movingPlayer) || !IsValidPlayer(opponentPlayer) ||
+            movingPlayer == opponentPlayer ||
             movingProgress < 0 || movingProgress > 50 ||
             opponentProgress < 0 || opponentProgress > 50)
             return false;
 
         int movingCell = GetGlobalCell(movingPlayer, movingProgress);
+        int opponentCell = GetGlobalCell(opponentPlayer, opponentProgress);
+
         if (SafeCells.Contains(movingCell))
             return false;
 
-        return movingCell == opponentProgress;
+        return movingCell == opponentCell;
     }
 
     public static bool ShouldKeepTurn(int dice, bool captured, bool reachedFinish)
