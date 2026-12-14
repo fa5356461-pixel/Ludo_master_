@@ -54,38 +54,51 @@ public class PlayerPiece : MonoBehaviour
         yield return new WaitForSeconds(0.25f);
         int steps = GameManager.gm != null ? GameManager.gm.numOfStepsToMove : 0;
 
+        int targetIndex = numberOfStepsAlreadyMoved + steps - 1;
+
         if (!canMove || !isReady || previousPathPoint == null || CurrentPathPoint == null ||
             steps <= 0 || numberOfStepsAlreadyMoved < 0 ||
-            numberOfStepsAlreadyMoved + steps > pathPointsToMoveOn.Length)
+            targetIndex < numberOfStepsAlreadyMoved || targetIndex >= pathPointsToMoveOn.Length)
         {
             canMove = false;
             moveStepsCoroutine = null;
             yield break;
         }
 
-        previousPathPoint.RescaleAndRepositionAllPlayerPieces();
-        int targetIndex = numberOfStepsAlreadyMoved + steps - 1;
+        // Validate the complete route before moving. This prevents a missing
+        // scene reference from leaving a token visually between path points.
+        for (int i = numberOfStepsAlreadyMoved; i <= targetIndex; i++)
+        {
+            if (pathPointsToMoveOn[i] == null)
+            {
+                Debug.LogWarning("Token move cancelled: a path point is not assigned.", this);
+                canMove = false;
+                moveStepsCoroutine = null;
+                yield break;
+            }
+        }
+
+        PathPoint oldPoint = CurrentPathPoint;
+        oldPoint.RescaleAndRepositionAllPlayerPieces();
 
         for (int i = numberOfStepsAlreadyMoved; i <= targetIndex; i++)
         {
-            if (pathPointsToMoveOn[i] == null) break;
             transform.position = pathPointsToMoveOn[i].transform.position;
             a = transform.position;
             yield return new WaitForSeconds(0.25f);
         }
 
-        if (targetIndex >= 0 && targetIndex < pathPointsToMoveOn.Length &&
-            pathPointsToMoveOn[targetIndex] != null)
-        {
-            numberOfStepsAlreadyMoved += steps;
-            if (GameManager.gm != null) GameManager.gm.RemovePathPoint(previousPathPoint);
-            previousPathPoint.RemovePlayerPiece(this);
-            CurrentPathPoint = pathPointsToMoveOn[targetIndex];
-            CurrentPathPoint.AddPlayerPiece(this);
-            if (GameManager.gm != null) GameManager.gm.AddPathPoint(CurrentPathPoint);
-            previousPathPoint = CurrentPathPoint;
-        }
+        oldPoint.RemovePlayerPiece(this);
+        if (GameManager.gm != null)
+            GameManager.gm.RemovePathPoint(oldPoint);
 
+        CurrentPathPoint = pathPointsToMoveOn[targetIndex];
+        previousPathPoint = CurrentPathPoint;
+        CurrentPathPoint.AddPlayerPiece(this);
+        if (GameManager.gm != null)
+            GameManager.gm.AddPathPoint(CurrentPathPoint);
+
+        numberOfStepsAlreadyMoved = targetIndex + 1;
         canMove = false;
         moveStepsCoroutine = null;
     }
