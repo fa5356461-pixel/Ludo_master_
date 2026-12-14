@@ -102,7 +102,8 @@ public static class LudoRulesCore
 
     public static bool ShouldKeepTurn(int dice, bool captured, bool reachedFinish)
     {
-        return dice == 6 || captured || reachedFinish;
+        // Flutter game rules grant an extra turn only for rolling a six.
+        return dice == 6;
     }
 
     public static int GetNextPlayer(int currentPlayer)
